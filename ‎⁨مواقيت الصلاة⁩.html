@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مواقيت الصلاة</title>
+<meta name="claude:search" content="شاشة سكرين سيفر للصالة على التلفاز: مناظر طبيعية مرسومة تتغير مع وقت اليوم (جبال وبحيرة، تلال وبحر، صحراء ونخيل، غروب، ليل ونجوم) فوقها الساعة والتاريخ الهجري والميلادي ومواقيت الصلاة لمدن السعودية، والوقت المتبقي للصلاة القادمة والمنقضي من السابقة، مع تنبيه قبل الأذان بخمس دقائق وتنبيه بداية الشهر.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400..700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+  --ink:#fbf5ea;
+  --ink-dim:rgba(251,245,234,.72);
+  --accent:#f1d9a0;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);font-size:1.0417vw;font-size:min(1.0417vw,1.85vh);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;overflow:hidden;background:#0b1224;color:var(--ink);font-family:"Tajawal","Noto Sans Arabic",Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
+html[data-p="night"]{--accent:#e3d3a4}
+html[data-p="dawn"]{--accent:#ffd9b0}
+html[data-p="morning"]{--accent:#fff0bf}
+html[data-p="noon"]{--accent:#fff3c4}
+html[data-p="late"]{--accent:#ffe0a8}
+html[data-p="dusk"]{--accent:#ffcfb4}
+
+.sky{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;opacity:0;transition:opacity 12s ease}
+.sky.on{opacity:1}
+.sky svg{display:block;width:100%;height:100%;animation:drift 120s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.02) translateX(0)}to{transform:scale(1.1) translateX(-1.6%)}}
+.scrim{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;background:linear-gradient(0deg,rgba(4,7,16,.82) 0%,rgba(4,7,16,.4) 36%,rgba(4,7,16,0) 62%),linear-gradient(180deg,rgba(4,7,16,.42) 0%,rgba(4,7,16,0) 34%)}
+
+main{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:3.5rem 6rem 3.5rem;text-shadow:0 .15rem 1.6rem rgba(0,0,0,.35)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:3rem}
+.clock{font-family:"Reem Kufi","Tajawal",sans-serif;font-weight:500;font-size:10.5rem;line-height:1;direction:ltr;letter-spacing:.01em}
+.clock small{font-size:3rem;margin-inline-start:1rem;color:var(--accent);font-weight:400}
+.hijri{font-size:3rem;font-weight:700;margin-top:1rem}
+.greg{font-size:2.1rem;color:var(--ink-dim);margin-top:.3rem}
+.notes{display:flex;flex-direction:column;gap:.7rem;align-items:flex-end;padding-top:1.2rem}
+.notes span{margin-bottom:.7rem;font-size:2.1rem;color:var(--accent);padding-inline-start:2rem;position:relative}
+.notes span::before{content:"";position:absolute;right:0;top:50%;width:.7rem;height:.7rem;margin-top:-.35rem;background:var(--accent);transform:rotate(45deg)}
+
+.nextrow{display:flex;justify-content:space-between;align-items:flex-end;gap:3rem}
+.next-name{font-family:"Reem Kufi","Tajawal",sans-serif;font-size:7rem;line-height:1.1;color:var(--accent);font-weight:500}
+.countdown{font-size:3.3rem;margin-top:.3rem}
+.countdown span{color:var(--ink-dim);margin-inline-end:1.1rem;font-size:2.4rem}
+.prev{font-size:2.3rem;color:var(--ink-dim);text-align:left;padding-bottom:.6rem}
+.prev b,.countdown b{display:inline-block;direction:ltr;unicode-bidi:isolate;font-weight:500;font-variant-numeric:tabular-nums}
+.prev b{color:var(--ink);font-size:2.9rem;margin-inline-start:.9rem}
+.next.soon .countdown b{color:var(--accent)}
+.bar{height:.3rem;background:rgba(255,255,255,.2);margin:1.6rem 0 1.4rem;border-radius:1rem;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width 1s linear;float:right}
+
+.list{list-style:none;margin:0;padding:1.3rem 1.5rem;display:flex;background:rgba(5,8,18,.4);border-radius:1.6rem}
+.list li{flex:1;text-align:center;position:relative;padding:.4rem 0;font-size:2.5rem;line-height:1.35}
+.list .nm{display:block;font-family:"Reem Kufi","Tajawal",sans-serif;font-weight:500;font-size:2.4rem}
+.list .tm{display:block;direction:ltr;font-variant-numeric:tabular-nums;font-size:2.7rem}
+.list .tm small{font-size:1.4rem;margin-inline-start:.4rem;color:var(--ink-dim)}
+.list li.sr{color:var(--ink-dim)}
+.list li.sr .nm{font-size:1.9rem}
+.list li.sr .tm{font-size:2.2rem}
+.list li.past{opacity:.5}
+.list li.next{color:var(--accent)}
+.list li.next::before{content:"";position:absolute;top:-.55rem;left:50%;width:.7rem;height:.7rem;margin-left:-.35rem;background:var(--accent);transform:rotate(45deg)}
+
+.tools{position:fixed;left:2rem;top:1.2rem;display:flex;gap:.8rem;align-items:center;opacity:.28;transition:opacity .3s;z-index:5}
+.tools:hover,.tools:focus-within{opacity:1}
+.tools>*{margin-left:.8rem}
+.tools button,.tools select{font:inherit;font-size:1.25rem;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3);border-radius:.6rem;padding:.45rem 1rem;cursor:pointer}
+.tools select option{color:#111}
+.tools button:focus-visible,.tools select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;text-align:center;background:rgba(6,8,18,.86);opacity:0;pointer-events:none;transition:opacity .6s ease;z-index:10;padding:3rem}
+.overlay.show{opacity:1;pointer-events:auto}
+.overlay svg{width:6rem;height:6rem;margin-bottom:1.5rem}
+.overlay h1{font-family:"Reem Kufi","Tajawal",sans-serif;font-weight:500;font-size:10rem;line-height:1.15;margin:0;color:var(--accent)}
+.overlay .p1{font-size:4rem;margin-top:1rem}
+.overlay .p2{font-size:2.6rem;color:var(--ink-dim);margin-top:1rem}
+
+@media (max-aspect-ratio:1/1){
+  html{font-size:2.4vw}
+  body{overflow:auto}
+  main{min-height:100%;height:auto;gap:3rem;padding:3rem 3rem 3rem}
+  .top,.nextrow{flex-direction:column;align-items:flex-start}
+  .notes{align-items:flex-start}
+  .prev{text-align:right}
+  .list{flex-wrap:wrap}
+  .list li{flex:1 0 30%}
+  .tools{top:auto;bottom:1rem;right:1rem;left:1rem;flex-wrap:wrap;opacity:.8}
+}
+@media (prefers-reduced-motion:reduce){.sky,.overlay,.bar i,.tools{transition:none}.sky svg{animation:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="palm" viewBox="0 0 200 300">
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M100 300C96 230 108 160 100 92" stroke-width="9"/>
+      <path d="M100 92Q45 45 5 92M100 92Q55 25 20 30M100 92Q100 14 98 2M100 92Q145 25 180 30M100 92Q155 45 195 92M100 92Q60 98 35 138M100 92Q140 98 165 138" stroke-width="6"/>
+    </g>
+  </symbol>
+</defs></svg>
+
+<!-- ليل -->
+<div class="sky night"><svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="nS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090f20"/><stop offset="1" stop-color="#22325a"/></linearGradient>
+    <radialGradient id="nG"><stop offset="0" stop-color="#f6f0df" stop-opacity=".55"/><stop offset="1" stop-color="#f6f0df" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#nS)"/>
+  <g fill="#fff">
+    <circle cx="120" cy="90" r="2"/><circle cx="260" cy="210" r="1.6"/><circle cx="410" cy="70" r="2.2"/><circle cx="520" cy="300" r="1.5"/><circle cx="640" cy="150" r="2"/><circle cx="760" cy="60" r="1.6"/><circle cx="870" cy="260" r="2"/><circle cx="980" cy="120" r="1.8"/><circle cx="1090" cy="330" r="1.5"/><circle cx="1180" cy="80" r="2.2"/><circle cx="1290" cy="200" r="1.6"/><circle cx="1620" cy="110" r="2"/><circle cx="1720" cy="290" r="1.8"/><circle cx="1830" cy="160" r="2.2"/><circle cx="1880" cy="60" r="1.5"/><circle cx="330" cy="420" r="1.5"/><circle cx="700" cy="430" r="1.4"/><circle cx="1000" cy="460" r="1.4"/><circle cx="1400" cy="420" r="1.5"/><circle cx="1560" cy="380" r="1.8"/><circle cx="180" cy="340" r="1.8"/><circle cx="1790" cy="420" r="1.4"/>
+  </g>
+  <circle cx="1450" cy="230" r="240" fill="url(#nG)"/><circle cx="1450" cy="230" r="62" fill="#f6f0df"/><circle cx="1472" cy="216" r="56" fill="#22325a" opacity=".0"/>
+  <path d="M0 720Q320 620 700 700T1400 670T1920 700L1920 1080L0 1080Z" fill="#2a3963"/>
+  <path d="M0 830Q420 730 860 820T1600 800T1920 830L1920 1080L0 1080Z" fill="#1a2547"/>
+  <use href="#palm" x="1420" y="560" width="150" height="225" style="color:#0a1022"/>
+  <path d="M0 960Q500 880 1000 960T1920 940L1920 1080L0 1080Z" fill="#0d1430"/>
+</svg></div>
+
+<!-- فجر -->
+<div class="sky dawn"><svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="dS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2751"/><stop offset=".55" stop-color="#8a5a78"/><stop offset="1" stop-color="#f2c9a0"/></linearGradient>
+    <radialGradient id="dG"><stop offset="0" stop-color="#ffe6bf" stop-opacity=".9"/><stop offset="1" stop-color="#ffe6bf" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58b88"/><stop offset="1" stop-color="#2b2748"/></linearGradient>
+  </defs>
+  <rect width="1920" height="720" fill="url(#dS)"/>
+  <circle cx="1250" cy="620" r="340" fill="url(#dG)"/><circle cx="1250" cy="622" r="78" fill="#ffe9c6"/>
+  <path d="M0 700L0 560L180 480L300 540L480 420L640 550L800 470L980 580L1150 460L1330 570L1500 440L1700 550L1920 470L1920 700Z" fill="#6c5077"/>
+  <path d="M0 700L0 640L220 560L420 650L640 540L900 660L1180 550L1420 660L1680 570L1920 650L1920 700Z" fill="#43395f"/>
+  <rect y="700" width="1920" height="380" fill="url(#dL)"/>
+  <g fill="#ffe0b0"><ellipse cx="1250" cy="760" rx="50" ry="8" opacity=".5"/><ellipse cx="1250" cy="800" rx="90" ry="9" opacity=".38"/><ellipse cx="1250" cy="845" rx="140" ry="10" opacity=".28"/><ellipse cx="1250" cy="895" rx="200" ry="11" opacity=".18"/></g>
+  <ellipse cx="600" cy="705" rx="760" ry="36" fill="#fff" opacity=".13"/>
+  <path d="M0 1080L0 950Q300 880 620 950T1100 970T1500 920T1920 960L1920 1080Z" fill="#1c1936"/>
+</svg></div>
+
+<!-- صباح -->
+<div class="sky morning"><svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="mS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#357389"/><stop offset="1" stop-color="#c3e4d6"/></linearGradient>
+    <linearGradient id="mW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa3a8"/><stop offset="1" stop-color="#2a7487"/></linearGradient>
+    <radialGradient id="mG"><stop offset="0" stop-color="#fff7d6" stop-opacity=".8"/><stop offset="1" stop-color="#fff7d6" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1920" height="660" fill="url(#mS)"/>
+  <circle cx="1500" cy="230" r="260" fill="url(#mG)"/><circle cx="1500" cy="230" r="62" fill="#fff8dc"/>
+  <g fill="#fff" opacity=".32"><ellipse cx="500" cy="200" rx="230" ry="26"/><ellipse cx="640" cy="228" rx="170" ry="20"/><ellipse cx="1200" cy="380" rx="260" ry="24"/><ellipse cx="1760" cy="440" rx="190" ry="20"/></g>
+  <rect y="650" width="1920" height="430" fill="url(#mW)"/>
+  <g fill="#fff" opacity=".28"><ellipse cx="1500" cy="720" rx="120" ry="5"/><ellipse cx="1500" cy="770" rx="200" ry="6"/><ellipse cx="1500" cy="830" rx="280" ry="6"/><ellipse cx="1300" cy="900" rx="170" ry="5"/></g>
+  <path d="M0 1080L0 720Q300 610 640 730T1120 870T1480 1080Z" fill="#4c8f66"/>
+  <path d="M0 1080L0 880Q380 790 780 910T1300 1080Z" fill="#2f6e4c"/>
+</svg></div>
+
+<!-- ظهر -->
+<div class="sky noon"><svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="zS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a6486"/><stop offset="1" stop-color="#a9d8e2"/></linearGradient>
+    <radialGradient id="zG"><stop offset="0" stop-color="#fffbe6" stop-opacity=".75"/><stop offset="1" stop-color="#fffbe6" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1920" height="720" fill="url(#zS)"/>
+  <circle cx="960" cy="190" r="280" fill="url(#zG)"/><circle cx="960" cy="190" r="66" fill="#fffbe9"/>
+  <path d="M0 700Q300 620 600 690T1200 680T1920 650L1920 1080L0 1080Z" fill="#e8c587"/>
+  <path d="M0 810Q400 710 800 800T1500 770T1920 810L1920 1080L0 1080Z" fill="#d6a661"/>
+  <use href="#palm" x="1400" y="520" width="170" height="255" style="color:#34582f"/>
+  <use href="#palm" x="1560" y="570" width="120" height="180" style="color:#3d6636"/>
+  <path d="M0 940Q500 850 1000 940T1920 910L1920 1080L0 1080Z" fill="#bd8849"/>
+</svg></div>
+
+<!-- عصر -->
+<div class="sky late"><svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="lS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a52"/><stop offset=".6" stop-color="#d98a42"/><stop offset="1" stop-color="#ffd59a"/></linearGradient>
+    <radialGradient id="lG"><stop offset="0" stop-color="#fff0c4" stop-opacity=".85"/><stop offset="1" stop-color="#fff0c4" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1920" height="740" fill="url(#lS)"/>
+  <circle cx="1350" cy="650" r="400" fill="url(#lG)"/><circle cx="1350" cy="650" r="112" fill="#fff1c9"/>
+  <path d="M0 740Q320 660 640 730T1280 720T1920 690L1920 1080L0 1080Z" fill="#c4733a"/>
+  <path d="M0 840Q420 740 860 830T1600 800T1920 840L1920 1080L0 1080Z" fill="#9a4d26"/>
+  <use href="#palm" x="300" y="590" width="150" height="225" style="color:#2a1710"/>
+  <use href="#palm" x="430" y="640" width="105" height="158" style="color:#2f1a12"/>
+  <path d="M0 960Q500 880 1000 960T1920 940L1920 1080L0 1080Z" fill="#5c2f1c"/>
+</svg></div>
+
+<!-- غروب -->
+<div class="sky dusk"><svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#261e4b"/><stop offset=".6" stop-color="#8a3f63"/><stop offset="1" stop-color="#f09a74"/></linearGradient>
+    <linearGradient id="sW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3a68"/><stop offset="1" stop-color="#1a1636"/></linearGradient>
+    <radialGradient id="sG"><stop offset="0" stop-color="#ffd0a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffd0a0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1920" height="700" fill="url(#sS)"/>
+  <circle cx="1000" cy="700" r="380" fill="url(#sG)"/><circle cx="1000" cy="700" r="108" fill="#ffd9a6"/>
+  <g fill="#c0627a" opacity=".4"><ellipse cx="420" cy="360" rx="380" ry="16"/><ellipse cx="560" cy="410" rx="300" ry="12"/><ellipse cx="1500" cy="300" rx="340" ry="14"/><ellipse cx="1620" cy="350" rx="260" ry="11"/></g>
+  <path d="M1380 700Q1500 625 1640 700Z" fill="#1d1738"/>
+  <rect y="700" width="1920" height="380" fill="url(#sW)"/>
+  <g fill="#ffc890"><ellipse cx="1000" cy="735" rx="90" ry="6" opacity=".5"/><ellipse cx="1000" cy="775" rx="130" ry="7" opacity=".4"/><ellipse cx="1000" cy="825" rx="180" ry="8" opacity=".3"/><ellipse cx="1000" cy="885" rx="240" ry="9" opacity=".22"/><ellipse cx="1000" cy="955" rx="300" ry="10" opacity=".14"/></g>
+  <path d="M0 1080L0 1000Q400 960 800 1010T1500 1000T1920 1020L1920 1080Z" fill="#120f28"/>
+</svg></div>
+
+<div class="scrim"></div>
+
+<main>
+  <div class="top">
+    <div>
+      <div class="clock" id="clock">--:--</div>
+      <div class="hijri" id="hijri"></div>
+      <div class="greg" id="greg"></div>
+    </div>
+    <div class="notes" id="notes"></div>
+  </div>
+
+  <div class="bottom">
+    <div class="next" id="next">
+      <div class="nextrow">
+        <div>
+          <div class="next-name" id="nextName">&nbsp;</div>
+          <div class="countdown"><span>باقي</span><b id="cd">--:--</b></div>
+        </div>
+        <div class="prev" id="prev"></div>
+      </div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+    <ul class="list" id="list"></ul>
+  </div>
+</main>
+
+<div class="tools">
+  <select id="city" aria-label="المدينة"></select>
+  <button id="btnSound" type="button">تفعيل الصوت</button>
+  <button id="btnTest" type="button">تجربة التنبيه</button>
+  <button id="btnFull" type="button">ملء الشاشة</button>
+</div>
+
+<div class="overlay" id="overlay" role="alertdialog" aria-live="assertive">
+  <div>
+    <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 2 70 36 36 70 2 36Z" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"/><path d="M36 20 52 36 36 52 20 36Z" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"/></svg>
+    <h1 id="oT"></h1>
+    <div class="p1" id="oA"></div>
+    <div class="p2" id="oB"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- إعدادات ---------- */
+var CITIES=[
+  {id:'riyadh',n:'الرياض',lat:24.7136,lng:46.6753},
+  {id:'kharj',n:'الخرج',lat:24.1556,lng:47.3120},
+  {id:'jeddah',n:'جدة',lat:21.4858,lng:39.1925},
+  {id:'makkah',n:'مكة المكرمة',lat:21.3891,lng:39.8579},
+  {id:'madinah',n:'المدينة المنورة',lat:24.4709,lng:39.6122},
+  {id:'taif',n:'الطائف',lat:21.2703,lng:40.4158},
+  {id:'dammam',n:'الدمام',lat:26.4207,lng:50.0888},
+  {id:'hofuf',n:'الهفوف',lat:25.3648,lng:49.5877},
+  {id:'buraidah',n:'بريدة',lat:26.3260,lng:43.9750},
+  {id:'hail',n:'حائل',lat:27.5114,lng:41.7208},
+  {id:'tabuk',n:'تبوك',lat:28.3838,lng:36.5662},
+  {id:'abha',n:'أبها',lat:18.2164,lng:42.5053},
+  {id:'najran',n:'نجران',lat:17.4917,lng:44.1322},
+  {id:'jazan',n:'جازان',lat:16.8892,lng:42.5511}
+];
+/* تعديل بالدقائق لكل صلاة لو حبيتوا تطابقونها مع الحرم أو مسجد الحي */
+var ADJ={fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0};
+var PRE_MIN=5;
+var ALERT_MS=30000;
+
+var NAMES={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+var ORDER=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
+var PERIOD={isha:'night',fajr:'dawn',sunrise:'morning',dhuhr:'noon',asr:'late',maghrib:'dusk'};
+var HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+var GM=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+
+/* ---------- تخزين ---------- */
+var mem={};
+function sget(k){try{var v=localStorage.getItem(k);return v===null?mem[k]:v}catch(e){return mem[k]}}
+function sset(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+
+/* ---------- حساب الفلك ---------- */
+var R=Math.PI/180;
+function sin(d){return Math.sin(d*R)}
+function cos(d){return Math.cos(d*R)}
+function fix(a,b){a=a-b*Math.floor(a/b);return a<0?a+b:a}
+function pad(n){return n<10?'0'+n:''+n}
+
+function sunPos(D){
+  var g=fix(357.529+0.98560028*D,360);
+  var q=fix(280.459+0.98564736*D,360);
+  var L=fix(q+1.915*sin(g)+0.020*sin(2*g),360);
+  var e=23.439-0.00000036*D;
+  var RA=fix(Math.atan2(cos(e)*sin(L),cos(L))/R/15,24);
+  var eqt=q/15-RA;
+  if(eqt>12)eqt-=24; if(eqt<-12)eqt+=24;
+  return {decl:Math.asin(sin(e)*sin(L))/R,eqt:eqt};
+}
+
+var fmtH=null;
+try{fmtH=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'})}catch(e){}
+function hijri(y,m,d){
+  if(fmtH){
+    try{
+      var o={};
+      fmtH.formatToParts(new Date(Date.UTC(y,m-1,d,12))).forEach(function(p){o[p.type]=parseInt(p.value,10)});
+      if(o.year>1400&&o.year<1600&&o.month>=1&&o.month<=12&&o.day>=1)return {y:o.year,m:o.month,d:o.day};
+    }catch(e){}
+  }
+  var jd=Math.floor(Date.UTC(y,m-1,d)/86400000)+2440588;
+  var l=jd-1948440+10632,n=Math.floor((l-1)/10631);
+  l=l-10631*n+354;
+  var j=(Math.floor((10985-l)/5316))*(Math.floor((50*l)/17719))+(Math.floor(l/5670))*(Math.floor((43*l)/15238));
+  l=l-(Math.floor((30-j)/15))*(Math.floor((17719*j)/50))-(Math.floor(j/16))*(Math.floor((15238*j)/43))+29;
+  var mo=Math.floor((24*l)/709);
+  return {y:30*n+j-30,m:mo,d:l-Math.floor((709*mo)/24)};
+}
+
+var TZ=3;
+function rnow(){
+  var t=Date.now(),x=new Date(t+TZ*3600000);
+  return {t:t,y:x.getUTCFullYear(),m:x.getUTCMonth()+1,d:x.getUTCDate(),wd:x.getUTCDay(),h:x.getUTCHours(),mi:x.getUTCMinutes()};
+}
+function dateOf(t){var x=new Date(t+TZ*3600000);return {y:x.getUTCFullYear(),m:x.getUTCMonth()+1,d:x.getUTCDate()}}
+
+var cache={};
+function sched(y,m,d,city){
+  var key=city.id+y+'-'+m+'-'+d;
+  if(cache[key])return cache[key];
+  var D=Date.UTC(y,m-1,d,12)/86400000+2440587.5-2451545.0;
+  var sp=sunPos(D);
+  var noon=12+TZ-city.lng/15-sp.eqt;
+  function T(dep){
+    var x=(-sin(dep)-sin(sp.decl)*sin(city.lat))/(cos(sp.decl)*cos(city.lat));
+    if(x>1)x=1; if(x<-1)x=-1;
+    return Math.acos(x)/R/15;
+  }
+  var asrDep=-Math.atan(1/(1+Math.tan(Math.abs(city.lat-sp.decl)*R)))/R;
+  var ramadan=hijri(y,m,d).m===9;
+  var base=Date.UTC(y,m-1,d)-TZ*3600000;
+  function ms(h,adj){return base+(Math.round(h*60)+(adj||0))*60000}
+  var maghribH=noon+T(0.833);
+  var r={
+    fajr:ms(noon-T(18.5),ADJ.fajr),
+    sunrise:ms(noon-T(0.833),0),
+    dhuhr:ms(noon,ADJ.dhuhr),
+    asr:ms(noon+T(asrDep),ADJ.asr),
+    maghrib:ms(maghribH,ADJ.maghrib),
+    isha:ms(maghribH+(ramadan?120:90)/60,ADJ.isha)
+  };
+  cache[key]=r;
+  return r;
+}
+
+/* ---------- عرض ---------- */
+function $(id){return document.getElementById(id)}
+function fmt12(t){
+  var x=new Date(t+TZ*3600000),h=x.getUTCHours();
+  return {t:(h%12||12)+':'+pad(x.getUTCMinutes()),ap:h<12?'ص':'م'};
+}
+function fmtDur(ms){
+  var sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  return (h>0?h+':'+pad(m):pad(m))+':'+pad(s);
+}
+function dateKey(n){return n.y+'-'+n.m+'-'+n.d}
+
+var cityId=sget('city')||'riyadh';
+function city(){for(var i=0;i<CITIES.length;i++)if(CITIES[i].id===cityId)return CITIES[i];return CITIES[0]}
+
+var sel=$('city');
+CITIES.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.n;sel.appendChild(o)});
+sel.value=city().id;
+sel.addEventListener('change',function(){cityId=sel.value;sset('city',cityId);builtKey='';tick()});
+
+var skies={};
+['night','dawn','morning','noon','late','dusk'].forEach(function(k){skies[k]=document.querySelector('.sky.'+k)});
+var curPeriod='';
+function setPeriod(p){
+  if(p===curPeriod)return;
+  if(curPeriod&&skies[curPeriod])skies[curPeriod].classList.remove('on');
+  skies[p].classList.add('on');
+  document.documentElement.setAttribute('data-p',p);
+  curPeriod=p;
+}
+
+var builtKey='';
+function buildList(n,s){
+  var key=city().id+dateKey(n);
+  if(key===builtKey)return;
+  builtKey=key;
+  var html='';
+  ORDER.forEach(function(k){
+    var f=fmt12(s[k]);
+    html+='<li data-k="'+k+'"'+(k==='sunrise'?' class="sr"':'')+'><span class="nm">'+NAMES[k]+'</span><span class="tm">'+f.t+'<small>'+f.ap+'</small></span></li>';
+  });
+  $('list').innerHTML=html;
+}
+
+/* ---------- تنبيهات ---------- */
+var audio=null,audioOn=false;
+function chime(){
+  if(!audio)return;
+  try{
+    var t0=audio.currentTime;
+    [659.25,783.99,987.77,783.99].forEach(function(f,i){
+      var o=audio.createOscillator(),g=audio.createGain();
+      o.type='sine';o.frequency.value=f;
+      var t=t0+i*0.55;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.35,t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
+      o.connect(g);g.connect(audio.destination);
+      o.start(t);o.stop(t+1.7);
+    });
+  }catch(e){}
+}
+$('btnSound').addEventListener('click',function(){
+  try{
+    if(!audio){var AC=window.AudioContext||window.webkitAudioContext;audio=new AC()}
+    if(audio.resume)audio.resume();
+    audioOn=true;
+    $('btnSound').textContent='الصوت مفعّل';
+    chime();
+  }catch(e){$('btnSound').textContent='الصوت غير مدعوم'}
+});
+
+var ov=$('overlay'),shownKey='',dismissed={},shownAt={},testAlert=null,testUntil=0;
+function showAlert(a){
+  if(shownKey!==a.key){
+    shownKey=a.key;
+    $('oT').textContent=a.t;$('oA').textContent=a.a||'';$('oB').textContent=a.b||'';
+    ov.classList.add('show');
+    if(audioOn)chime();
+  }
+}
+function hideAlert(){
+  if(shownKey!==''){shownKey='';ov.classList.remove('show')}
+}
+function dismiss(){if(shownKey){dismissed[shownKey]=true;hideAlert()}}
+ov.addEventListener('click',dismiss);
+document.addEventListener('keydown',function(e){if(shownKey&&(e.key==='Enter'||e.key==='Escape'||e.keyCode===13||e.keyCode===461))dismiss()});
+
+var testStep=0;
+$('btnTest').addEventListener('click',function(){
+  var n=rnow(),h=hijri(n.y,n.m,n.d),s=sched(n.y,n.m,n.d,city()),f=fmt12(s.asr);
+  var list=[
+    {key:'test'+Date.now(),t:'أذان العصر',a:'بعد '+PRE_MIN+' دقائق',b:'الساعة '+f.t+' '+f.ap},
+    {key:'test'+Date.now(),t:'بداية شهر '+GM[n.m%12],a:'1 '+GM[n.m%12]+' '+(n.m===12?n.y+1:n.y)+' م',b:'عساه شهر خير وبركة'},
+    {key:'test'+Date.now(),t:'غرة شهر '+HM[h.m%12],a:'1 '+HM[h.m%12]+' '+(h.m===12?h.y+1:h.y)+' هـ',b:'كل عام وأنتم بخير'}
+  ];
+  testAlert=list[testStep%3];testStep++;
+  testUntil=Date.now()+9000;
+  tick();
+});
+$('btnFull').addEventListener('click',function(){
+  var el=document.documentElement;
+  try{(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)}catch(e){}
+});
+
+function pickAlert(n,s,h){
+  var i,k,t,pre,key;
+  var five=['fajr','dhuhr','asr','maghrib','isha'];
+  for(i=0;i<five.length;i++){
+    k=five[i];t=s[k];pre=t-PRE_MIN*60000;
+    if(n.t>=pre&&n.t<pre+ALERT_MS){
+      key='pre:'+k+':'+dateKey(n);
+      if(!dismissed[key]){var f=fmt12(t);return {key:key,t:'أذان '+NAMES[k],a:'بعد '+PRE_MIN+' دقائق',b:'الساعة '+f.t+' '+f.ap}}
+    }
+    if(n.t>=t&&n.t<t+45000){
+      key='adhan:'+k+':'+dateKey(n);
+      if(!dismissed[key])return {key:key,t:'أذان '+NAMES[k],a:'حان الآن موعد الأذان',b:''};
+    }
+  }
+  var months=[];
+  if(n.d===1)months.push({key:'g:'+n.y+'-'+n.m,t:'بداية شهر '+GM[n.m-1],a:'1 '+GM[n.m-1]+' '+n.y+' م',b:'عساه شهر خير وبركة'});
+  if(h.d===1)months.push({key:'h:'+h.y+'-'+h.m,t:'غرة شهر '+HM[h.m-1],a:'1 '+HM[h.m-1]+' '+h.y+' هـ',b:'كل عام وأنتم بخير'});
+  for(i=0;i<months.length;i++){
+    var m=months[i];
+    if(!shownAt[m.key]&&sget('seen:'+m.key)!=='1'){shownAt[m.key]=n.t;sset('seen:'+m.key,'1')}
+    if(shownAt[m.key]&&n.t-shownAt[m.key]<45000&&!dismissed[m.key])return m;
+  }
+  return null;
+}
+
+/* ---------- الدورة الرئيسية ---------- */
+function tick(){
+  var n=rnow(),c=city();
+  var s=sched(n.y,n.m,n.d,c);
+  var yd=dateOf(n.t-86400000),td=dateOf(n.t+86400000);
+  var ys=sched(yd.y,yd.m,yd.d,c),ts=sched(td.y,td.m,td.d,c);
+  var h=hijri(n.y,n.m,n.d);
+
+  var h12=n.h%12||12;
+  $('clock').innerHTML=h12+':'+pad(n.mi)+'<small>'+(n.h<12?'ص':'م')+'</small>';
+  $('hijri').textContent=WD[n.wd]+'، '+h.d+' '+HM[h.m-1]+' '+h.y+' هـ';
+  $('greg').textContent=n.d+' '+GM[n.m-1]+' '+n.y+' م';
+
+  var notes='';
+  if(n.d===1)notes+='<span>بداية شهر '+GM[n.m-1]+'</span>';
+  if(h.d===1)notes+='<span>غرة شهر '+HM[h.m-1]+'</span>';
+  if($('notes').getAttribute('data-n')!==notes){$('notes').innerHTML=notes;$('notes').setAttribute('data-n',notes)}
+
+  var all=[{k:'isha',t:ys.isha}];
+  ORDER.forEach(function(k){all.push({k:k,t:s[k]})});
+  all.push({k:'fajr',t:ts.fajr});
+  var last=all[0],i;
+  for(i=0;i<all.length;i++)if(all[i].t<=n.t)last=all[i];
+  setPeriod(PERIOD[last.k]);
+
+  var prevP=null,nextP=null;
+  for(i=0;i<all.length;i++){
+    if(all[i].k==='sunrise')continue;
+    if(all[i].t<=n.t)prevP=all[i];
+    else if(!nextP)nextP=all[i];
+  }
+  if(!prevP)prevP={k:'isha',t:ys.isha};
+
+  buildList(n,s);
+  var lis=$('list').children;
+  for(i=0;i<lis.length;i++){
+    var k=lis[i].getAttribute('data-k'),cls=k==='sunrise'?'sr':'';
+    if(s[k]<=n.t)cls+=' past';
+    else if(nextP&&nextP.k===k&&nextP.t===s[k])cls+=' next';
+    lis[i].className=cls;
+  }
+
+  $('prev').innerHTML='مضى على صلاة '+NAMES[prevP.k]+'<b>'+fmtDur(n.t-prevP.t)+'</b>';
+
+  if(nextP){
+    var diff=Math.max(0,nextP.t-n.t);
+    $('nextName').textContent=NAMES[nextP.k];
+    $('cd').textContent=fmtDur(diff);
+    $('next').className='next'+(diff<=PRE_MIN*60000?' soon':'');
+    var frac=(n.t-prevP.t)/(nextP.t-prevP.t);
+    $('bar').style.width=Math.max(0,Math.min(100,frac*100))+'%';
+  }
+
+  if(testAlert&&Date.now()<testUntil){showAlert(testAlert);return}
+  testAlert=null;
+  var a=pickAlert(n,s,h);
+  if(a)showAlert(a);else hideAlert();
+}
+
+function keepAwake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){})}catch(e){}}
+keepAwake();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)keepAwake()});
+
+tick();
+setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
